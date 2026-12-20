@@ -1,6 +1,6 @@
 # k-pqc-slhdsa
 
-K2003 · 无状态哈希签名 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K2003 · 无状态哈希签名 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 FIPS 205 SLH-DSA (SPHINCS+) 无状态哈希签名：Winternitz WOTS+ 哈希链（含校验和）与 Merkle/FORS 认证路径根重建验证。
 
@@ -11,7 +11,7 @@ FIPS 205 SLH-DSA (SPHINCS+) 无状态哈希签名：Winternitz WOTS+ 哈希链�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import pqc_slhdsa;`：
 
 ```sh
-k add kense-labs/k-pqc-slhdsa --version "^0.1.0"
+k add kense-labs/k-pqc-slhdsa --version "^0.1.1"
 k lock
 k audit
 ```
