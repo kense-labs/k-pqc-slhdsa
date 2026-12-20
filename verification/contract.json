@@ -1,0 +1,8 @@
+{
+  "scope": "FIPS 205 SLH-DSA (SPHINCS+) 无状态哈希签名：Winternitz WOTS+ 哈希链（含校验和）与 Merkle/FORS 认证路径根重建验证。",
+  "domain": "参数集 (0=非法/1=128s/2=192s/3=256s/4=非法) x 叶索引 (0..3) x 篡改模式 (0=正常/1=消息/2=WOTS链/3=认证路径) 共 80 组状态。",
+  "mutant": [
+    "    if computed_root != pk_root {",
+    "    if computed_root == pk_root {"
+  ]
+}
