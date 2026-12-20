@@ -1,7 +1,7 @@
 namespace pqc_slhdsa;
 
 import std;
-import .internal.core;
+import .internal.pqc_slhdsa_core;
 
 struct SlhParams {
     param_id:    i64  = 0,
@@ -53,14 +53,14 @@ fn hash_sign_verify(param_id: i64, sk_seed: u64, pk_seed: u64, leaf_idx: i64, ms
     // Build height-2 Merkle tree over 4 WOTS+ leaves
     var leaves: u64[4] = [0; 4];
     for i in 0..4 {
-        leaves[i] = core::wots_pk_leaf(sk_seed, pk_seed, i);
+        leaves[i] = pqc_slhdsa_core::wots_pk_leaf(sk_seed, pk_seed, i);
     }
-    let left_node = core::tweak_hash(pk_seed, 0x2001, leaves[0], leaves[1]);
-    let right_node = core::tweak_hash(pk_seed, 0x2001, leaves[2], leaves[3]);
-    let pk_root = core::tweak_hash(pk_seed, 0x2002, left_node, right_node);
+    let left_node = pqc_slhdsa_core::tweak_hash(pk_seed, 0x2001, leaves[0], leaves[1]);
+    let right_node = pqc_slhdsa_core::tweak_hash(pk_seed, 0x2001, leaves[2], leaves[3]);
+    let pk_root = pqc_slhdsa_core::tweak_hash(pk_seed, 0x2002, left_node, right_node);
 
     // Generate WOTS+ signature and Merkle authentication path for leaf_idx
-    var sig = core::wots_sign(sk_seed, pk_seed, leaf_idx, msg_digest);
+    var sig = pqc_slhdsa_core::wots_sign(sk_seed, pk_seed, leaf_idx, msg_digest);
     var auth0 = leaves[leaf_idx ^ 1];
     var auth1 = if (leaf_idx >> 1) == 0 { right_node } else { left_node };
     var verify_msg = msg_digest;
@@ -74,8 +74,8 @@ fn hash_sign_verify(param_id: i64, sk_seed: u64, pk_seed: u64, leaf_idx: i64, ms
     }
 
     // Verify: reconstruct WOTS+ leaf from sig and fold Merkle path to root
-    let recovered_leaf = core::wots_pk_from_sig(sig, pk_seed, leaf_idx, verify_msg);
-    let computed_root = core::merkle_root_from_auth(recovered_leaf, leaf_idx, auth0, auth1, pk_seed);
+    let recovered_leaf = pqc_slhdsa_core::wots_pk_from_sig(sig, pk_seed, leaf_idx, verify_msg);
+    let computed_root = pqc_slhdsa_core::merkle_root_from_auth(recovered_leaf, leaf_idx, auth0, auth1, pk_seed);
 
     if computed_root != pk_root {
         return SlhResult { ok: false, rc: 3, pk_root: pk_root, computed_root: computed_root, n_bytes: prm.n_bytes };

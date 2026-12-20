@@ -1,4 +1,4 @@
-namespace core;
+namespace pqc_slhdsa_core;
 
 import std;
 
