@@ -22,5 +22,6 @@ fn main() {
     assert(!bad_p.ok && bad_p.rc == 1);
     let bad_l = pqc_slhdsa::hash_sign_verify(2, 1, 2, 4, 3, 0);
     assert(!bad_l.ok && bad_l.rc == 2);
+    assert(pqc_slhdsa::slhdsa_diagnostic(99) == "unknown slh-dsa error");
     print("E2E OK");
 }
