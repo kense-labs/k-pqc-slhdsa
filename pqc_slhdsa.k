@@ -27,7 +27,7 @@ fn slhdsa_diagnostic(rc: i64) -> const u8[:] {
     return "unknown slh-dsa error";
 }
 
-fn params_for(param_id: i64) -> SlhParams {
+inline fn params_for(param_id: i64) -> SlhParams {
     if param_id == 1 {
         return SlhParams { param_id: 1, n_bytes: 16, tree_height: 63, sig_bytes: 7856, valid: true };
     }
@@ -41,7 +41,7 @@ fn params_for(param_id: i64) -> SlhParams {
 }
 
 // tamper_mode: 0=valid, 1=tamper message, 2=tamper WOTS+ sig chain, 3=tamper Merkle auth path
-fn hash_sign_verify(param_id: i64, sk_seed: u64, pk_seed: u64, leaf_idx: i64, msg_digest: u64, tamper_mode: i64) -> SlhResult {
+inline fn hash_sign_verify(param_id: i64, sk_seed: u64, pk_seed: u64, leaf_idx: i64, msg_digest: u64, tamper_mode: i64) -> SlhResult {
     let prm = params_for(param_id);
     if !prm.valid {
         return SlhResult { ok: false, rc: 1, .. };
@@ -50,18 +50,15 @@ fn hash_sign_verify(param_id: i64, sk_seed: u64, pk_seed: u64, leaf_idx: i64, ms
         return SlhResult { ok: false, rc: 2, n_bytes: prm.n_bytes, .. };
     }
 
-    // Build height-2 Merkle tree over 4 WOTS+ leaves
-    var leaves: u64[4] = [0; 4];
-    for i in 0..4 {
-        leaves[i] = pqc_slhdsa_core::wots_pk_leaf(sk_seed, pk_seed, i);
-    }
+    // Build height-2 Merkle tree over 4 WOTS+ leaves using 4-way ILP interleaving
+    let leaves = pqc_slhdsa_core::wots_pk_4leaves(sk_seed, pk_seed);
     let left_node = pqc_slhdsa_core::tweak_hash(pk_seed, 0x2001, leaves[0], leaves[1]);
     let right_node = pqc_slhdsa_core::tweak_hash(pk_seed, 0x2001, leaves[2], leaves[3]);
     let pk_root = pqc_slhdsa_core::tweak_hash(pk_seed, 0x2002, left_node, right_node);
 
     // Generate WOTS+ signature and Merkle authentication path for leaf_idx
     var sig = pqc_slhdsa_core::wots_sign(sk_seed, pk_seed, leaf_idx, msg_digest);
-    var auth0 = leaves[leaf_idx ^ 1];
+    var auth0 = leaves[(leaf_idx ^ 1) & 3];
     var auth1 = if (leaf_idx >> 1) == 0 { right_node } else { left_node };
     var verify_msg = msg_digest;
 
